@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>For My Favorite Human ❤️</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent; /* Removes blue flash on click in mobile */
+        }
+        
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #ffe5ec, #ffb3c6);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #4a0e17;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Hearts Animation Background */
+        .hearts-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .heart {
+            position: absolute;
+            color: #ff4d6d;
+            font-size: 16px;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Main Card Container - Scales dynamically on mobile screens */
+        .window-container {
+            width: 92%;
+            max-width: 420px;
+            height: 85vh; 
+            max-height: 620px; 
+            min-height: 520px;
+            position: relative;
+            z-index: 1;
+            perspective: 1000px;
+        }
+
+        .card-view {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 25px 20px;
+            box-shadow: 0 15px 35px rgba(255, 77, 109, 0.15);
+            border: 2px solid #ff758f;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+            transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.5s ease;
+            backface-visibility: hidden;
+        }
+
+        /* Mobile Swipe Animation */
+        .active-page {
+            transform: translateX(0) rotateY(0deg);
+            opacity: 1;
+            z-index: 2;
+        }
+
+        .exit-page {
+            transform: translateX(-130%) rotateY(-30deg);
+            opacity: 0;
+            z-index: 1;
+        }
+
+        .upcoming-page {
+            transform: translateX(130%) rotateY(30deg);
+            opacity: 0;
+            z-index: 1;
+        }
+
+        h1 {
+            color: #ff4d6d;
+            margin: 0 0 5px 0;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        h2 {
+            color: #ff4d6d;
+            margin: 0 0 5px 0;
+            font-size: 1.6rem;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            font-style: italic;
+            color: #c9184a;
+            font-size: 0.95rem;
+            line-height: 1.4;
+            margin: 0 0 10px 0;
+            padding: 0 5px;
+        }
+
+        /* Mobile GIF Responsive Wrapper */
+        .gif-container {
+            width: 120px;
+            height: 120px;
+            margin: 5px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .gif-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        /* Content Area */
+        .scrapbook-content {
+            background: #fff0f3;
+            padding: 16px;
+            border-left: 5px solid #ff4d6d;
+            border-radius: 12px;
+            text-align: left;
+            width: 100%;
+            box-sizing: border-box;
+            margin: 10px 0;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .scrapbook-content strong {
+            color: #ff4d6d;
+            font-size: 1.1rem;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .scrapbook-content p {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin: 0;
+            color: #5c111c;
+        }
+
+        /* Buttons responsive design */
+        .cta-btn {
+            background: linear-gradient(135deg, #ff4d6d, #ff758f);
+            color: white;
+            border: none;
+            padding: 12px 35px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 5px 15px rgba(255, 77, 109, 0.3);
+            margin-top: 5px;
+            flex-shrink: 0;
+            outline: none;
+        }
+
+        .cta-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Coupons Container with neat mobile scrolling */
+        .coupon-container {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            overflow-y: auto;
+            flex-grow: 1;
+            margin: 8px 0;
+            padding-right: 3px;
+        }
+
+        .coupon-container::-webkit-scrollbar {
+            width: 4px;
+        }
+        .coupon-container::-webkit-scrollbar-thumb {
+            background-color: #ffb3c6;
+            border-radius: 10px;
+        }
+
+        .coupon {
+            background: linear-gradient(135deg, #ff758f, #ff4d6d);
+            color: white;
+            padding: 12px;
+            border-radius: 12px;
+            border: 2px dashed rgba(255,255,255,0.7);
+            box-shadow: 0 4px 10px rgba(255, 77, 109, 0.1);
+            text-align: left;
+            flex-shrink: 0;
+        }
+
+        .coupon h3 {
+            margin: 0 0 4px 0;
+            font-size: 1.05rem;
+            letter-spacing: 0.3px;
+            font-weight: 700;
+        }
+
+        .coupon p {
+            margin: 0;
+            font-size: 0.88rem;
+            opacity: 0.95;
+            line-height: 1.3;
+        }
+
+        .closing-text {
+            font-weight: bold;
+            font-size: 0.95rem;
+            color: #4a0e17;
+            margin-top: 5px;
+            margin-bottom: 0;
+            line-height: 1.3;
+            flex-shrink: 0;
+        }
+
+        /* Extra small devices layout fallback */
+        @media (max-height: 580px) {
+            h1 { font-size: 1.6rem; }
+            h2 { font-size: 1.4rem; }
+            .gif-container { width: 100px; height: 100px; }
+            .scrapbook-content { padding: 12px; margin: 5px 0; }
+            .scrapbook-content p { font-size: 0.88rem; }
+            .cta-btn { padding: 10px 30px; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hearts-container" id="hearts"></div>
+
+    <div class="window-container">
+        
+        <!-- PAGE 1 -->
+        <div class="card-view active-page" id="page1">
+            <h1>Hey Bubu! ❤️</h1>
+            <p class="subtitle">Mujhe pata hai main hamesha bohot zyada romantic baatein nahi kar paata, par aaj aapke liye kuch bohot hi khaas banaya hai...</p>
+            <div class="gif-container">
+                <img src="https://media.tenor.com/4z82yKsuu78AAAAi/bubu-dudu.gif" alt="Bubu Dudu Cute">
+            </div>
+            <button class="cta-btn" onclick="nextPage(1, 2)">Surprise Dekhiye! ✨</button>
+        </div>
+
+        <!-- PAGE 2 -->
+        <div class="card-view upcoming-page" id="page2">
+            <h2>Our Journey 📖</h2>
+            <div class="gif-container">
+                <img src="https://media.tenor.com/R_W9Y31ZkYAAAAAi/bubu-dudu-bubu.gif" alt="Bubu Dudu Love">
+            </div>
+            <div class="scrapbook-content">
+                <strong>✨ Page 1: Pehli Mulaqat</strong>
+                <p>Jab maine aapko pehli baar dekha tha na, mujhe tabhi lag gaya tha ki aap meri life me bohot bada sukoon ban kar aayi hain. Aapke saath hona mere liye sabse best feeling hai.</p>
+            </div>
+            <button class="cta-btn" onclick="nextPage(2, 3)">Aage Chaliye 👉</button>
+        </div>
+
+        <!-- PAGE 3 -->
+        <div class="card-view upcoming-page" id="page3">
+            <h2>Our Memories 🥰</h2>
+            <div class="gif-container">
+                <img src="https://media.tenor.com/97Sscw0vE60AAAAi/bubu-dudu-hug.gif" alt="Bubu Dudu Hug">
+            </div>
+            <div class="scrapbook-content">
+                <strong>🥰 Page 2: Meri Favorite Cheez</strong>
+                <p>Jab aap gusse me naak phulaati hain, ya jab kisi baat par bachhon ki tarah hansti hain—woh mere pure din ka sabse favorite part hota hai. Aapki smile meri poori duniya hai.</p>
+            </div>
+            <button class="cta-btn" onclick="nextPage(3, 4)">Aage Chaliye 👉</button>
+        </div>
+
+        <!-- PAGE 4 -->
+        <div class="card-view upcoming-page" id="page4">
+            <h2>From My Heart 🥺</h2>
+            <div class="gif-container">
+                <img src="https://media.tenor.com/v8t_l6gI670AAAAi/bubu-dudu-kiss.gif" alt="Bubu Dudu Kiss">
+            </div>
+            <div class="scrapbook-content">
+                <strong>❤️ Page 3: Dil Se Thank You...</strong>
+                <p>Mujhe har baar bina kisi shikayat ke maaf karne ke liye... jo aap hamesha mujhe itne pyaar se maaf kar deti hain na, uske liye thank you so much meri jaan. Aapka yeh bada sa dil hi meri sabse badi taakat hai.</p>
+            </div>
+            <button class="cta-btn" onclick="nextPage(4, 5)">Kuch chahiye? Click Kijiye! 😉</button>
+        </div>
+
+        <!-- PAGE 5 -->
+        <div class="card-view upcoming-page" id="page5">
+            <h2>Aapke Coupons 🎫</h2>
+            <div class="gif-container" style="width:100px; height:100px; margin: 2px 0;">
+                <img src="https://media.tenor.com/A6jA9v_XW9gAAAAi/bubu-dudu-dance.gif" alt="Bubu Dudu Dance">
+            </div>
+            <div class="coupon-container">
+                <div class="coupon">
+                    <h3>🎫 Coupon 1: Mood Fixer Pass 🥺</h3>
+                    <p>Jab aap mujhse naraz hon ya udaas ho jaayein, toh yeh coupon dikha dena. Main sab kuch chhod kar aapka mood theek karunga aur aapko hansaunga!</p>
+                </div>
+                <div class="coupon">
+                    <h3>🎫 Coupon 2: Instant Chocolate Delivery 🍫</h3>
+                    <p>Jab bhi aapka mann kuch meetha khaane ka kare, bas yeh bhej dena. Aapki favorite chocolate turant aapke paas pahunch jayegi!</p>
+                </div>
+                <div class="coupon">
+                    <h3>🎫 Coupon 3: Bahot Saari Chummi 💋</h3>
+                    <p>Yeh coupon redeem karte hi aapko Dudu ki taraf se dher saara pyaar aur non-stop vaali chummiyaan milengi!</p>
+                </div>
+            </div>
+            <p class="closing-text">Main jaisa bhi hun, sirf aapka hun. I Love You Bubu! 😘<br>~ Aapka Dudu</p>
+        </div>
+
+    </div>
+
+    <script>
+        // Falling Hearts - Size optimized for mobile screens
+        function createHeart() {
+            const container = document.getElementById('hearts');
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDuration = Math.random() * 3 + 2 + 's';
+            heart.style.opacity = Math.random();
+            heart.style.fontSize = Math.random() * 10 + 12 + 'px'; 
+            
+            container.appendChild(heart);
+            setTimeout(() => { heart.remove(); }, 5000);
+        }
+        setInterval(createHeart, 350);
+
+        function nextPage(currentPageId, nextPageId) {
+            const currentPeg = document.getElementById('page' + currentPageId);
+            const nextPeg = document.getElementById('page' + nextPageId);
+            
+            currentPeg.classList.remove('active-page');
+            currentPeg.classList.add('exit-page');
+            
+            nextPeg.classList.remove('upcoming-page');
+            nextPeg.classList.add('active-page');
+        }
+    </script>
+</body>
+</html>
